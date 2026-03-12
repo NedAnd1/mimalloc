@@ -1942,7 +1942,7 @@ mi_decl_nodiscard static bool mi_arena_pages_reregister(mi_arena_t* arena) {
   return _mi_bitmap_forall_set(arena->pages, &mi_arena_page_register, arena, NULL);
 }
 
-mi_decl_export bool mi_arena_unload(mi_arena_id_t arena_id, void** base, size_t* accessed_size, size_t* full_size) {
+mi_decl_export bool mi_arena_unload(mi_arena_id_t arena_id, void** base, size_t* used_size, size_t* full_size) {
   mi_arena_t* arena = _mi_arena_from_id(arena_id);
   if (arena==NULL) {
     return false;
@@ -1960,7 +1960,7 @@ mi_decl_export bool mi_arena_unload(mi_arena_id_t arena_id, void** base, size_t*
   const size_t asize = mi_size_of_slices(mi_arena_used_slices(arena));
   if (base != NULL) { *base = (void*)arena; }
   if (full_size != NULL) { *full_size = arena->memid.mem.os.size;  }
-  if (accessed_size != NULL) { *accessed_size = asize; }
+  if (used_size != NULL) { *used_size = asize - mi_size_of_slices(mi_arena_info_slices(arena)); }
 
   // adjust abandoned page count
   mi_subproc_t* const subproc = arena->subproc;
